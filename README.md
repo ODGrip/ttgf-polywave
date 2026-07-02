@@ -1,47 +1,124 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg)
-
 # PolyWave
 
-- [Read the documentation for project](docs/info.md)
+PolyWave is a GF180 Tiny Tapeout mixed-signal waveform source. The RTL generates
+four 16-bit DAC code streams; the submitted custom GDS contains the physical
+inverter and R-2R ladder path that converts those streams onto `ua[0]..ua[3]`.
 
-PolyWave is a GF180 Tiny Tapeout mixed-signal waveform source. A compact digital
-engine generates four synchronized 16-bit sample streams, and the custom analog
-layout converts them with four R-2R DAC ladders. The four analog outputs are
-available on `ua[0]` to `ua[3]`.
+This repository uses a custom GDS/LEF submission path. The physical layout in
+`gds/` and `lef/` is the artifact that must be characterized for analog DAC
+behavior.
 
-## Project shape
+## Architecture
 
-This is a custom GDS/LEF submission, not a pure digital hardening flow. The
-physical design is provided by the prebuilt files in `gds/` and `lef/`; the
-GitHub action packages and checks those artifacts.
+```text
+polywave_top_digital
+  -> internal positive dac_* registers
+  -> active-low R2R_Bn_* raw buses
+  -> physical GF180 inv_4 cells in GDS
+  -> extracted ppolyf_u_1k_6p0 R-2R ladder
+  -> ua[0]..ua[3]
+```
 
-The Verilog in `src/project.v` documents and syntax-checks the mixed-signal
-partition while keeping the public top-level port list compatible with the
-standard Tiny Tapeout analog wrapper. The `tt_um_odgrip_polywave` module is the
-wrapper submitted to Tiny Tapeout, `polywave_top_digital` is the digital
-performance engine, and `polywave_top_analog_stub` represents the custom analog
-layout boundary. The internal `R2R_Bn_0` to `R2R_Bn_3` buses connect those two
-blocks conceptually, but they are intentionally not exposed as top-level ports.
+The raw bus polarity is intentional: `src/project.v` assigns each `R2R_Bn_*`
+bus as the inverse of its internal DAC code. The physical `inv_4` cells in the
+custom layout perform the second inversion before the ladder.
 
-The submitted analog frame still exposes the Tiny Tapeout `VAPWR` interface pin
-because the physical GF180 pgvaa frame uses that template. The current digital
-engine itself only uses the digital supply rails.
+![Raw polarity](docs/figures/digital_raw_polarity.svg)
 
-## Controls
+## Physical Layout
 
-In generated mode, `ui_in[7]` is low. `ui_in[5:4]` selects the live scene,
-`ui_in[3]` selects the faster internal tempo, `ui_in[6]` freezes the phase
-accumulators, and `ui_in[2:0]` plus `uio_in[7:0]` provide live modulation.
+The submitted GDS places the digital waveform engine in the upper portion of
+the macro and the four repeated R-2R DAC ladders along the lower edge. The
+layout figures below are rendered from GDS polygons only; text labels are
+hidden so they do not cover the DAC geometry.
 
-In direct DAC mode, `ui_in[7]` is high. `ui_in[5:4]` selects one of the four DAC
-channels, `ui_in[3]` selects the low or high byte, `uio_in[7:0]` carries the byte
-value, and a rising pulse on `ui_in[6]` loads that byte.
+![GDS layout overview](docs/figures/layout_gds_overview.png)
 
-`uo_out[7]` reports the tempo tick, `uo_out[6:3]` reports the sequencer step, and
-`uo_out[2:0]` mirrors the three live modulation bits.
+The DAC area has four repeated ladder regions with the final inverter/route
+interface immediately above them.
 
-## Resources
+![R-2R driver region](docs/figures/layout_r2r_driver_region.png)
 
-- [Tiny Tapeout analog specifications](https://tinytapeout.com/specs/analog/)
-- [FAQ](https://tinytapeout.com/faq/)
-- [Join the community](https://tinytapeout.com/discord)
+## Current Characterization Status
+
+The extracted DAC characterization is complete enough to identify a real
+problem:
+
+```text
+DAC_EXTRACTED_CHARACTERIZATION_FAIL
+```
+
+The extracted `r2r_top` path simulates and dynamically settles to its own DC
+target, but the sampled static transfer is non-monotonic at major carry points,
+especially `0x7fff -> 0x8000`.
+
+| Area | Status | Evidence |
+| ---- | ------ | -------- |
+| Digital Verilog suite | PASS | 49 direct writes, 16 generated-mode cases, active-low raw polarity verified. |
+| GDS extraction | PASS for extraction-only | KLayout writes the target netlist with `poly_res=1k`; LVS compare stop is due missing schematic reference. |
+| Extracted static DAC | FAIL | Sampled monotonicity fails; worst transition is `0x7fff -> 0x8000`. |
+| Extracted corner/PVT | FAIL | All tested corner and PVT groups retain the major-carry failure. |
+| Extracted dynamic settling | PASS to extracted target | At 80 ns, settling error versus extracted DC target is below `0.01 LSB`. |
+| Error decomposition | DRIVER_DOMINATED | Extracted ladder with ideal drivers is monotonic; real `inv_4` drivers with equivalent R-2R loading reproduce the failure. |
+
+![Static transfer](docs/figures/static_transfer_extracted_vs_ideal.svg)
+
+![Static error](docs/figures/static_error_lsb.svg)
+
+## Key Result
+
+Typical `3.3 V`, `27 C` extracted static sweep:
+
+| Metric | Result |
+| ------ | -----: |
+| sampled points | 273 |
+| output min | `0.000000010 V` |
+| output max | `3.299946980 V` |
+| estimated LSB | `50.353963 uV` |
+| sampled monotonicity | `FAIL` |
+| worst code | `0x8000` |
+| worst error | `-131.925 LSB` |
+| worst sampled transition | `0x7fff -> 0x8000` |
+| worst sampled DNL | `-140.900 LSB` |
+
+![Midscale zoom](docs/figures/static_zoom_7fff_8000.svg)
+
+The extracted ladder bit weights are binary under the formal labels, so the
+major-carry failure is not explained by a ladder bit permutation. The failure is
+driver dominated: physical `inv_4` output resistance loads the R-2R network
+enough to break monotonicity.
+
+A post-submission 3.3 V driver replacement study confirms that interpretation.
+It is a retrospective what-if analysis, not a change to the submitted GDS. The
+GDS artifact that was submitted contains the current 5 V `inv_4` driver path and
+has the characterization results above. Single local 3.3 V inverters improve the
+major-carry error but remain non-monotonic; the first virtual parallel case that
+recovers typical sampled monotonicity is `inv_6 x64`, reducing the `0x8000`
+error to `-0.576 LSB`. That result is useful as a possible future respin
+direction, but it is not part of the closed submission and is not a drop-in fix:
+it still fails one targeted PVT point and has a four-channel driver-cell area
+estimate of `89915.392 um2`.
+
+![3.3V driver swap](docs/figures/driver_swap_error_overlay.png)
+
+## Reproducibility
+
+Run in the GF180 tool environment:
+
+```sh
+sim/scripts/run_verilog.sh
+sim/scripts/run_extracted_r2r_from_gds.py --mode full
+sim/scripts/decompose_r2r_error.py --mode full
+LOCAL_PDK_ROOT="${LOCAL_PDK_ROOT:?set LOCAL_PDK_ROOT}" sim/scripts/run_3v3_driver_swap.py --mode full
+sim/scripts/plot_characterization.py
+```
+
+Generated CSV, netlists, logs, and intermediate figures are written under
+`sim/_generated/`, which is intentionally ignored by git.
+
+## Documentation
+
+- [Tiny Tapeout user guide](docs/info.md)
+- [Architecture](docs/polywave_architecture.md)
+- [Simulation and reproducibility](docs/polywave_simulation.md)
+- [Extracted DAC characterization](docs/polywave_characterization.md)

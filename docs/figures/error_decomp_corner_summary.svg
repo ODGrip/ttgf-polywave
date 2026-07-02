@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="460.0" y="32" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="700">Corner error @ 0x8000</text>
+<line x1="92" y1="83.5" x2="890" y2="83.5" stroke="#30363d"/>
+<line x1="92" y1="58" x2="92" y2="428" stroke="#30363d"/>
+<rect x="104.4" y="83.5" width="63.8" height="243.4" fill="#1f77b4"/>
+<text x="136.3" y="462" transform="rotate(-45 136.3 462)" text-anchor="end" font-family="sans-serif" font-size="10">baseline_typical</text>
+<rect x="193.1" y="83.5" width="63.8" height="300.7" fill="#1f77b4"/>
+<text x="225.0" y="462" transform="rotate(-45 225.0 462)" text-anchor="end" font-family="sans-serif" font-size="10">baseline_fs</text>
+<rect x="281.7" y="83.5" width="63.8" height="265.9" fill="#1f77b4"/>
+<text x="313.7" y="462" transform="rotate(-45 313.7 462)" text-anchor="end" font-family="sans-serif" font-size="10">baseline_ss</text>
+<rect x="370.4" y="83.5" width="63.8" height="0.0" fill="#1f77b4"/>
+<text x="402.3" y="462" transform="rotate(-45 402.3 462)" text-anchor="end" font-family="sans-serif" font-size="10">ladder_typical</text>
+<rect x="459.1" y="83.5" width="63.8" height="0.0" fill="#1f77b4"/>
+<text x="491.0" y="462" transform="rotate(-45 491.0 462)" text-anchor="end" font-family="sans-serif" font-size="10">ladder_fs</text>
+<rect x="547.7" y="83.5" width="63.8" height="0.0" fill="#1f77b4"/>
+<text x="579.7" y="462" transform="rotate(-45 579.7 462)" text-anchor="end" font-family="sans-serif" font-size="10">ladder_ss</text>
+<rect x="636.4" y="83.5" width="63.8" height="243.4" fill="#1f77b4"/>
+<text x="668.3" y="462" transform="rotate(-45 668.3 462)" text-anchor="end" font-family="sans-serif" font-size="10">driver_equiv_typical</text>
+<rect x="725.1" y="83.5" width="63.8" height="300.7" fill="#1f77b4"/>
+<text x="757.0" y="462" transform="rotate(-45 757.0 462)" text-anchor="end" font-family="sans-serif" font-size="10">driver_equiv_fs</text>
+<rect x="813.7" y="83.5" width="63.8" height="319.0" fill="#1f77b4"/>
+<text x="845.7" y="462" transform="rotate(-45 845.7 462)" text-anchor="end" font-family="sans-serif" font-size="10">driver_equiv_ss</text>
+<text x="18" y="260.0" transform="rotate(-90 18 260.0)" text-anchor="middle" font-family="sans-serif" font-size="13">Error (LSB)</text>
+</svg>

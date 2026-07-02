@@ -9,3 +9,10 @@ test/sim_build
 test/__pycache__/
 test/results.xml
 test/gate_level_netlist.v
+_codex_polywave_*/
+_codex_polywave_*.zip
+sim/_generated/
+*.vvp
+*.log
+*.pyc
+__pycache__/

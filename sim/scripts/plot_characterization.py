@@ -158,29 +158,10 @@ def main():
     ensure_dirs()
     outputs = []
 
-    digital = read_csv(GEN / "verilog" / "polywave_modes.csv")
-    direct = [r for r in digital if r["test_name"] == "direct_ch0" and r["pass_fail"] == "PASS"]
-    gen = [r for r in digital if r["test_name"].startswith("generated_")]
-    freeze = [r for r in digital if r["test_name"] == "freeze_window"]
-    outputs.append(FIG / "digital_direct_write.svg")
-    plot_lines(outputs[-1], "Direct DAC writes, channel 0", "sample", "effective code", [("dac_0", COLORS[0], [(i, int(r["dac_0"], 16)) for i, r in enumerate(direct)])])
-    outputs.append(FIG / "digital_generated_mode_overview.svg")
-    plot_lines(outputs[-1], "Generated mode sampled DACs", "sample", "effective code", [
-        ("dac_0", COLORS[0], [(i, int(r["dac_0"], 16)) for i, r in enumerate(gen[:120])]),
-        ("dac_1", COLORS[1], [(i, int(r["dac_1"], 16)) for i, r in enumerate(gen[:120])]),
-        ("dac_2", COLORS[2], [(i, int(r["dac_2"], 16)) for i, r in enumerate(gen[:120])]),
-        ("dac_3", COLORS[3], [(i, int(r["dac_3"], 16)) for i, r in enumerate(gen[:120])]),
-    ])
-    outputs.append(FIG / "digital_freeze_behavior.svg")
-    plot_lines(outputs[-1], "Freeze-window sampled outputs", "sample", "effective code", [
-        ("dac_0", COLORS[0], [(i, int(r["dac_0"], 16)) for i, r in enumerate(freeze)]),
-        ("dac_2", COLORS[2], [(i, int(r["dac_2"], 16)) for i, r in enumerate(freeze)]),
-    ])
-    outputs.append(FIG / "digital_raw_polarity.svg")
-    plot_lines(outputs[-1], "Raw active-low bus vs effective code", "sample", "code", [
-        ("effective dac_0", COLORS[0], [(i, int(r["dac_0"], 16)) for i, r in enumerate(direct[:25])]),
-        ("raw R2R_Bn_0", COLORS[1], [(i, int(r["R2R_Bn_0"], 16)) for i, r in enumerate(direct[:25])]),
-    ])
+    # The digital_* waveform figures are drawn by sim/scripts/plot_bench_figures.py
+    # from a per-clock RTL trace. The old versions here used the row number of
+    # polywave_modes.csv as x axis (rows written every 64 clocks, several tests
+    # concatenated), which made periodic waveforms look random.
 
     static = read_csv(EXTRACT / "static" / "samples.csv")
     static_typ = sorted([r for r in static if r["corner"] == "typical"], key=lambda r: int(r["code_dec"]))
@@ -244,7 +225,7 @@ def main():
 
     dyn_summary = read_csv(EXTRACT / "dynamic" / "summary.csv")
     outputs.append(FIG / "dynamic_80ns_settling_bar.svg")
-    plot_bars(outputs[-1], "80 ns settling error vs extracted target", "settling error (LSB)", [
+    plot_bars(outputs[-1], "80 ns settling error vs extracted target, unloaded ua (simulated)", "settling error (LSB)", [
         (r["corner"], fnum(r["max_abs_settling_error_lsb_80ns"]), COLORS[i % len(COLORS)])
         for i, r in enumerate(dyn_summary)
     ])

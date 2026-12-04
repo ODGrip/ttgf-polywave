@@ -6,8 +6,11 @@ Final extracted DAC classification:
 DAC_EXTRACTED_CHARACTERIZATION_FAIL
 ```
 
-The extracted path is simulable and dynamically settles to its own DC target,
-but sampled static monotonicity fails.
+The extracted path is simulable, but sampled static monotonicity fails. All
+results on this page are simulated. Unless a section says otherwise, nothing is
+connected to the `ua` output in these simulations. The real pin sees about
+`100 kOhm` with no buffer; see
+[Output impedance and pin loading](../README.md#output-impedance-and-pin-loading).
 
 ## Digital Result
 
@@ -78,7 +81,11 @@ but sampled static monotonicity fails.
 ## Dynamic Result
 
 Dynamic simulation compares each transition against the destination DC operating
-point of the same extracted netlist.
+point of the same extracted netlist. In these runs the `ua` output is
+**unloaded**: no pad, board or probe capacitance. They show that the ladder and
+drivers are fast, not how fast the pin is. With 10-30 pF on the pin the
+full-scale step needs about `12-37 us` to settle within 0.5 LSB (simulated, see
+[the loaded table in the README](../README.md#output-impedance-and-pin-loading)).
 
 ![80 ns settling](figures/dynamic_80ns_settling_bar.svg)
 
@@ -92,8 +99,9 @@ point of the same extracted netlist.
 | fs | `0.009 LSB` | `162.948 LSB` |
 | sf | `0.007 LSB` | `106.264 LSB` |
 
-The output settles. The remaining 80 ns total error is static DAC error, not
-dynamic settling error.
+With no load on the pin, the output settles within 80 ns. The remaining 80 ns
+total error is static DAC error, not dynamic settling error. This 80 ns figure
+does not apply to the physical `ua` pin.
 
 ## Error Decomposition
 
@@ -161,7 +169,7 @@ four-channel, 64-driver bounding-box estimate is `89915.392 um2`, about
 
 ![3.3V driver PVT worst case](figures/driver_swap_pvt_worst_case.png)
 
-Dynamic checks settle to each circuit's extracted DC target. At 80 ns, the
+Dynamic checks (unloaded output) settle to each circuit's extracted DC target. At 80 ns, the
 `inv_6 x64` `0x7fff -> 0x8000` settling error versus target is only
 `-0.0008 LSB`; the remaining `-0.577 LSB` total error is static DAC error.
 
@@ -187,6 +195,7 @@ drives the extracted `r2r_top` with corresponding raw active-low PWL sources.
 | Digital direct mode | PASS |
 | Extracted simulation flow | PASS |
 | Static DAC monotonicity | FAIL |
-| Dynamic settling to extracted target | PASS |
+| Dynamic settling to extracted target, unloaded output | PASS |
+| Dynamic settling with 10-30 pF on the pin | `12-37 us` to 0.5 LSB, simulated |
 | Driver strength | FAIL for DAC linearity |
 | Overall extracted DAC characterization | FAIL |

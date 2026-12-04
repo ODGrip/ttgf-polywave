@@ -2,9 +2,9 @@ project:
   title:        "PolyWave"
   author:       "Riccardo Pellegrini"
   discord:      ""
-  description:  "Mixed-signal four-channel waveform source with a compact digital engine driving four 16-bit R-2R DACs."
+  description:  "Four-channel waveform source: a compact digital engine drives four unbuffered 16-bit R-2R DACs (~100 kOhm output). Use a ~50 kHz clock to see the waveforms."
   language:     "Analog"
-  clock_hz:     50000000
+  clock_hz:     50000
 
   tiles: "1x2"
 
@@ -26,9 +26,9 @@ pinout:
   ui[0]: "MOD0"
   ui[1]: "MOD1"
   ui[2]: "MOD2"
-  ui[3]: "TEMPO_HI"
-  ui[4]: "SCENE0"
-  ui[5]: "SCENE1"
+  ui[3]: "TEMPO_HI/BYTE_SEL"
+  ui[4]: "SCENE0/CH0"
+  ui[5]: "SCENE1/CH1"
   ui[6]: "FREEZE/LOAD"
   ui[7]: "DIRECT"
 
@@ -36,27 +36,27 @@ pinout:
   uo[0]: "MOD0_MON"
   uo[1]: "MOD1_MON"
   uo[2]: "MOD2_MON"
-  uo[3]: "SEQ0"
-  uo[4]: "SEQ1"
-  uo[5]: "SEQ2"
-  uo[6]: "SEQ3"
+  uo[3]: "SEQ0 (seg d)"
+  uo[4]: "SEQ1 (seg e)"
+  uo[5]: "SEQ2 (seg f)"
+  uo[6]: "SEQ3 (seg g)"
   uo[7]: "TEMPO_TICK"
 
   # Bidirectional pins
-  uio[0]: "LIVE0"
-  uio[1]: "LIVE1"
-  uio[2]: "LIVE2"
-  uio[3]: "LIVE3"
-  uio[4]: "LIVE4"
-  uio[5]: "LIVE5"
-  uio[6]: "LIVE6"
-  uio[7]: "LIVE7"
+  uio[0]: "LIVE0/DATA0"
+  uio[1]: "LIVE1/DATA1"
+  uio[2]: "LIVE2/DATA2"
+  uio[3]: "LIVE3/DATA3"
+  uio[4]: "LIVE4/DATA4"
+  uio[5]: "LIVE5/DATA5"
+  uio[6]: "LIVE6/DATA6"
+  uio[7]: "LIVE7/DATA7"
 
   # Analog pins
-  ua[0]: "DAC_A"
-  ua[1]: "DAC_B"
-  ua[2]: "DAC_C"
-  ua[3]: "DAC_D"
+  ua[0]: "DAC_A (unbuffered, ~100k)"
+  ua[1]: "DAC_B (unbuffered, ~100k)"
+  ua[2]: "DAC_C (unbuffered, ~100k)"
+  ua[3]: "DAC_D (unbuffered, ~100k)"
   ua[4]: ""
   ua[5]: ""
 # Do not change!

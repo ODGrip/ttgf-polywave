@@ -38,10 +38,23 @@ For a quick smoke:
 sim/scripts/run_extracted_r2r_from_gds.py --mode smoke
 ```
 
+## Pin-Load Settling
+
+The extracted dynamic runs leave `ua` unloaded. To simulate the real pin, with
+the ladder output resistance and an ideal capacitor on `ua`:
+
+```sh
+sim/scripts/run_pin_load_settling.py --loads-pf 0,10,20,30
+```
+
+It writes `rout_summary.csv` and `settling_summary.csv` under
+`sim/_generated/pin_load/`.
+
 ## Plot Generation
 
 ```sh
 sim/scripts/plot_characterization.py
+sim/scripts/plot_bench_figures.py
 ```
 
 The plotter reads generated CSV files and writes SVGs under
@@ -115,4 +128,9 @@ expected to report FAIL because sampled monotonicity fails around
 the finite output resistance of the physical `inv_4` drivers under ladder load,
 not to a ladder bit-ordering error.
 
-![Dynamic settling](figures/dynamic_80ns_settling_bar.svg)
+The dynamic runs leave the `ua` output unloaded, so their 80 ns settling result
+describes the ladder alone, not the physical pin. See
+[Output impedance and pin loading](../README.md#output-impedance-and-pin-loading)
+for the loaded case.
+
+![Dynamic settling, unloaded output](figures/dynamic_80ns_settling_bar.svg)

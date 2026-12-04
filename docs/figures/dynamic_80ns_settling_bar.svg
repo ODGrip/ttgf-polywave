@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="440.0" y="30" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700">80 ns settling error vs extracted target</text>
+<text x="440.0" y="30" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700">80 ns settling error vs extracted target, unloaded ua (simulated)</text>
 <line x1="90" y1="385.2" x2="850" y2="385.2" stroke="#30363d"/>
 <line x1="90" y1="60" x2="90" y2="420" stroke="#30363d"/>
 <rect x="116.6" y="132.7" width="98.8" height="252.5" fill="#1f77b4"/>

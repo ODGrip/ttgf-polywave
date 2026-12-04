@@ -10,7 +10,7 @@ generates four waveforms, or you can write the four DAC codes directly.
 resistance (simulated), so the pin and probe capacitance filter the signal. Run
 the project with a slow clock, about `50 kHz`, to see the waveforms. At
 `50 MHz` the outputs show only about `0.1-0.4 V` of averaged signal
-(estimated). See [How to test](#how-to-test).
+(estimated). See the "How to test" section below.
 
 ## User Pins
 
@@ -63,8 +63,8 @@ At `50 kHz` this gives: `ua[0]` about `1.04 kHz`, `ua[1]` about `1.41 kHz`, the
 ![Generated mode, all scenes](figures/digital_generated_mode_overview.svg)
 
 One figure per scene, with the overflow samples marked:
-[scene 0](figures/digital_scene0.svg), [scene 1](figures/digital_scene1.svg),
-[scene 2](figures/digital_scene2.svg), [scene 3](figures/digital_scene3.svg).
+[scene 0](https://github.com/ODGrip/ttgf-polywave/blob/main/docs/figures/digital_scene0.svg), [scene 1](https://github.com/ODGrip/ttgf-polywave/blob/main/docs/figures/digital_scene1.svg),
+[scene 2](https://github.com/ODGrip/ttgf-polywave/blob/main/docs/figures/digital_scene2.svg), [scene 3](https://github.com/ODGrip/ttgf-polywave/blob/main/docs/figures/digital_scene3.svg).
 All these figures show DAC codes from RTL simulation, one point per clock.
 
 ### `uo_out` and the 7-segment display
@@ -112,7 +112,7 @@ DAC shows a mixed code for a moment. After reset all four DACs are at
 ## How to test
 
 You need the Tiny Tapeout demo board and an oscilloscope. Full guide:
-[docs/bench_test.md](bench_test.md).
+[docs/bench_test.md](https://github.com/ODGrip/ttgf-polywave/blob/main/docs/bench_test.md).
 
 1. Select PolyWave, set the project clock to **50 kHz**, set `ui_in = 0x00`
    and `uio_in = 0x00`, then reset.
@@ -122,7 +122,7 @@ You need the Tiny Tapeout demo board and an oscilloscope. Full guide:
    between about 0 V and `VDPWR`, with visible steps.
 3. For a clean triangle, set `ui_in = 0x10` and look at `ua[0]`.
 4. For DC levels, use direct DAC mode and the MicroPython script in
-   [`bench/polywave_direct_dac_test.py`](../bench/polywave_direct_dac_test.py),
+   [`bench/polywave_direct_dac_test.py`](https://github.com/ODGrip/ttgf-polywave/blob/main/bench/polywave_direct_dac_test.py),
    and measure with a multimeter.
 
 If you only see about 200 mV of noise, the clock is too fast. A "t" on the

@@ -39,7 +39,7 @@ Set `ui_in[7] = 0`.
 | `ui_in[5:4]` | Scene select, see the table below |
 | `ui_in[3]` | Fast tempo: the sequencer steps every 8192 clocks instead of 65536 |
 | `ui_in[6]` | Freeze: stops the phase accumulators (the noise generator keeps running) |
-| `ui_in[2:0]` | Small phase nudges on `ua[0]` and `ua[3]` |
+| `ui_in[2:0]` | Adds a small offset to two phase increments: 0-7 to the `f_clk/48` accumulator and 0-28 to the `f_clk/17` accumulator. This is a tiny frequency shift (below 0.1%) |
 | `uio_in[7:0]` | Live control: raises the frequency of `ua[0]`, `ua[1]` and `ua[2]`; sets the PWM duty in scenes 1 and 3; `uio_in[3:0]` also shifts the `ua[2]` triangle |
 
 Every output updates its DAC code on **every clock**. The four phase
@@ -53,7 +53,7 @@ frequencies move by up to about 0.6%. The table assumes `uio_in = 0x00` and
 | --------------- | ------- | ------- | ------- | ------- |
 | 0 (`0x00`) | Sawtooth, `f_clk/48.0`, with a quarter-size triangle ripple at `f_clk/17.0`; occasional wrap glitch near the reset (known issue) | Triangle, `f_clk/35.6`, slightly tilted; narrow spike almost to full scale near each minimum (known issue) | Noise-like: triangle at `f_clk/25.3` XORed with a noise word | Triangle `f_clk/17.0` plus sawtooth `f_clk/25.3`, each at half size |
 | 1 (`0x10`) | Clean triangle, `f_clk/48.0`; jumps by 1/16 of a period at each sequencer step | PWM square, `f_clk/35.6`, duty `uio_in/512`. **Flat at about 0 V when `uio_in = 0`** | As scene 0 | As scene 0 |
-| 2 (`0x20`) | As scene 0 | As scene 0 | White noise (new random code every clock) | Noise: sawtooth `f_clk/17.0` XORed with noise |
+| 2 (`0x20`) | As scene 0 | As scene 0 | Pseudo-random noise from the LFSR (it shifts one bit per clock, so consecutive codes are correlated) | Noise: sawtooth `f_clk/17.0` XORed with the LFSR |
 | 3 (`0x30`) | As scene 1 | As scene 1 | As scene 2 | As scene 2 |
 
 At `50 kHz` this gives: `ua[0]` about `1.04 kHz`, `ua[1]` about `1.41 kHz`, the
@@ -118,7 +118,8 @@ You need the Tiny Tapeout demo board and an oscilloscope. Full guide:
    and `uio_in = 0x00`, then reset.
 2. Look at `ua[0]..ua[3]` with a 10x probe, DC coupled, about 0.5 V/div and
    1 ms/div. Expected (scene 0): a sawtooth on `ua[0]`, a triangle with a spike
-   at the bottom on `ua[1]`, noise-like signals on `ua[2]` and `ua[3]`, all
+   at the bottom on `ua[1]`, a noise-like signal on `ua[2]`, and on `ua[3]` a
+   triangle plus a sawtooth (two frequencies, each at half size), all
    between about 0 V and `VDPWR`, with visible steps.
 3. For a clean triangle, set `ui_in = 0x10` and look at `ua[0]`.
 4. For DC levels, use direct DAC mode and the MicroPython script in

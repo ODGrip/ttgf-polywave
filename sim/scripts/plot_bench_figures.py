@@ -48,8 +48,8 @@ OUT_DESC = {
     0x10: ["triangle f/48", "PWM f/35.6, duty uio_in/512 (0 here)", "triangle f/25.3 XOR noise word",
            "triangle f/17 + sawtooth f/25.3"],
     0x20: ["sawtooth f/48 + triangle ripple (overflow glitches)", "triangle f/35.6 (overflow spike at minimum)",
-           "white noise", "sawtooth f/17 XOR noise"],
-    0x30: ["triangle f/48", "PWM f/35.6, duty uio_in/512 (0 here)", "white noise", "sawtooth f/17 XOR noise"],
+           "pseudo-random noise (LFSR)", "sawtooth f/17 XOR LFSR"],
+    0x30: ["triangle f/48", "PWM f/35.6, duty uio_in/512 (0 here)", "pseudo-random noise (LFSR)", "sawtooth f/17 XOR LFSR"],
 }
 
 TB = r"""
@@ -130,6 +130,7 @@ def setup_mpl():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "svg.fonttype": "none",
+                         "svg.hashsalt": "polywave",  # stable SVG ids, clean diffs
                          "axes.spines.top": False, "axes.spines.right": False})
     return plt
 

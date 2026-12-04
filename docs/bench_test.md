@@ -21,7 +21,8 @@ supply `VDPWR`; if your `VDPWR` is different, scale the voltages by
 ladder with about `100 kOhm` output resistance (simulated: `103.7 kOhm`
 typical, `77-133 kOhm` over corners). With 10-30 pF of pad, board and probe
 capacitance, the pin is a low-pass filter with a time constant of
-`1-3 us` (simulated).
+`1-3 us` (estimated: simulated output resistance times an estimated
+capacitance).
 
 In generated mode the DAC code changes on **every clock**, and the waveform
 periods are only 17 to 48 clocks. So:
@@ -29,8 +30,9 @@ periods are only 17 to 48 clocks. So:
 - at a `50 MHz` clock the waveforms are averaged away, and you see
   only about `0.1-0.4 V` of noise-like signal (estimated, 20 pF);
 - at **`50 kHz`** every code lasts `20 us` and the pin settles fully: you see
-  clean, stepped waveforms from about `0 V` to about `3.3 V` (estimated, and
-  measured on silicon by Matt Venn).
+  stepped waveforms from about `0 V` to about `3.3 V` (estimated). On silicon,
+  Matt Venn saw the expected stepped triangle, with the `ua[1]` spike, on at
+  least one output at `50 kHz` (measured; amplitude not measured yet).
 
 Use a `50 kHz` project clock for everything in this guide.
 
@@ -84,7 +86,7 @@ come from the RTL and are for a `50 kHz` clock, with `uio_in = 0x00` and
 | -------------- | ------- | ------- | ------- | ------- |
 | 0, `0x00` | Sawtooth, period `0.96 ms` (`1.04 kHz`), with a small ripple; in about 1 period out of 5, a bottom-top-bottom glitch near the reset | Stepped triangle, period `0.71 ms` (`1.41 kHz`), with a **narrow spike almost to full scale near each minimum** | Noise-like, with a component at `1.97 kHz` | Sum of a `2.94 kHz` triangle and a `1.97 kHz` sawtooth, each at half size |
 | 1, `0x10` | **Clean triangle**, period `0.96 ms`; every 1.31 s it jumps by 1/16 of a period | **Flat at about 0 V** (PWM with zero duty because `uio_in = 0`) | As scene 0 | As scene 0 |
-| 2, `0x20` | As scene 0 | As scene 0 | White noise, full scale | Noise, full scale |
+| 2, `0x20` | As scene 0 | As scene 0 | Pseudo-random noise (LFSR), full scale | Pseudo-random noise (sawtooth XOR LFSR), full scale |
 | 3, `0x30` | As scene 1 | As scene 1 | As scene 2 | As scene 2 |
 
 All waveforms go from about `0 V` to about `3.3 V`. At `50 kHz` each DAC code
@@ -122,7 +124,9 @@ the tempo tick.
 
 At a fast clock segments d, e, f and g look steadily half-lit and form a
 **"t"**. This is normal; it was also seen on silicon. With `ui_in[3] = 1`
-everything is 8 times faster.
+only the sequencer is 8 times faster: segments d-g, the decimal point and the
+1/16-period jumps of the scene 1 triangle. The waveform frequencies do not
+change.
 
 ## 4. Direct DAC mode
 
@@ -178,8 +182,11 @@ The extracted-layout simulation predicts that it goes **down**:
 | Condition | Step `V(0x8000) - V(0x7fff)` | Source |
 | --------- | ---------------------------: | ------ |
 | Typical, `3.3 V`, `27 C` | `-140 LSB`, `-7.0 mV` | Simulated, extracted netlist, unloaded |
-| Process corners at `3.3 V`, `27 C` | `-93` to `-228 LSB`, `-4.7` to `-11.5 mV` | Simulated, 5 MOS x 3 resistor corners |
-| Full grid, `3.0-3.6 V`, `-40` to `125 C` | `-62` to `-360 LSB`, `-3.3` to `-16.5 mV` | Simulated, 135 points |
+| All 5 corners at `3.3 V`, `27 C` | `-133` to `-153 LSB`, `-6.7` to `-7.7 mV` | Simulated, extracted PVT grid |
+| PVT grid, `3.0-3.6 V`, `-40` to `125 C` | `-88` to `-239 LSB`, `-4.8` to `-11.0 mV` | Simulated, extracted PVT grid, 45 points |
+
+The PVT grid and its source are described in
+[the characterization page](polywave_characterization.md#pvt-result).
 
 A 10 MOhm meter makes the step about 1% smaller; that does not matter here.
 
@@ -201,7 +208,7 @@ voltages, `VDPWR`, and the board temperature if you know it.
 | Narrow spike almost to full scale near each minimum of the `ua[1]` triangle | RTL bug: 16-bit adder overflow in `wave_1` (`src/project.v` line 139). | Expected in scenes 0 and 2. Use scene 1 (`ui_in = 0x10`) and `ua[0]` for a clean triangle. |
 | `ua[0]` sawtooth sometimes jumps bottom-top-bottom near the reset, for up to about 11 clocks | RTL bug: overflow in `wave_0` (`src/project.v` line 138). About 18% of the periods (RTL simulation). | Expected in scenes 0 and 2. |
 | `ua[1]` flat at 0 V | Scene 1 or 3 with `uio_in = 0`: PWM duty is zero. | Set `uio_in` to a non-zero value, or use scene 0. |
-| "t" on the display | Normal: segments d, e, f, g switch faster than the eye can see. | Nothing. At `50 kHz` they count slowly. |
+| "t" on the display | Normal with a clock of a few MHz or more: segments d, e, f, g switch faster than the eye can see. | Nothing, if the clock is fast. At `50 kHz` you should instead see d, e, f, g count slowly; a steady "t" at `50 kHz` means the project clock is not `50 kHz`. |
 | Waveforms change frequency for no reason | `uio_in` is floating. | Drive `uio_in` from the RP2040 (`uio_oe_pico = 0xFF`). |
 | `ua[2]` keeps moving with `ui_in[6] = 1` (freeze) | The noise generator is not frozen. Known issue. | Expected. |
 | Sequencer stops for a long time after setting `ui_in[3]` | Tempo counter must wrap first (up to about 1 million clocks, 21 s at `50 kHz`). Known issue. | Set `ui_in[3]` before reset, or wait. |

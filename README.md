@@ -131,6 +131,8 @@ always has the largest amplitude; `ua[2]` and `ua[3]` the smallest.
 First results on TTGF0P3 silicon, reported on the Tiny Tapeout Discord.
 Everything in this section is **measured**, unless a line says otherwise.
 
+Thanks to Sylvain Munaut (tnt) and Matt Venn for the first silicon tests.
+
 What was seen:
 
 - With all inputs low and a fast clock, `uo_out[2:0]` were zero, `uo_out[6:3]`
@@ -163,11 +165,13 @@ Why:
 What works (measured):
 
 - The design is selected, clocked and reset correctly; `uo_out` matches the RTL.
-- All the conditions above are consistent with the four DAC paths producing
-  the expected waveforms at a low clock.
+- At `50 kHz` the DAC output shows the expected stepped triangle, so the
+  analog path (drivers, R-2R ladder, pad) works on silicon. This was seen on
+  at least one output; the amplitude has not been measured yet.
 
-Not measured yet: static DAC levels, the `0x7fff -> 0x8000` step, the four
-outputs one by one, and the output resistance. The
+Not measured yet: the waveform amplitude, static DAC levels, the
+`0x7fff -> 0x8000` step, the four outputs one by one, and the output
+resistance. The
 [bench test guide](docs/bench_test.md) describes how to measure them.
 
 ## Known issues

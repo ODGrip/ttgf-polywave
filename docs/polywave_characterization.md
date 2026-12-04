@@ -78,6 +78,33 @@ connected to the `ua` output in these simulations. The real pin sees about
 | worst error | `-254.542 LSB` normalized to VDD |
 | sampled monotonicity | FAIL in all PVT groups |
 
+The PVT grid is 5 MOS corners, each with one resistor corner (`typical` and
+`res_typical`, `ff` and `res_ff`, `ss` and `res_ss`, `fs` and `sf` with
+`res_typical`), at `3.0`, `3.3` and `3.6 V` and `-40`, `27` and `125 C`.
+
+The worst error above is the error of code `0x8000` against an ideal DAC. On
+the bench one measures the **step** `V(0x8000) - V(0x7fff)` instead. Computed
+from the same 45 PVT points (the `0x7fff` and `0x8000` samples in
+`sim/_generated/extraction/klayout_lvs_1k/pvt/samples.csv`, LSB = VDD/65536):
+
+| Step `V(0x8000) - V(0x7fff)` | Value | Point |
+| ---------------------------- | ----: | ----- |
+| typical, `3.3 V`, `27 C` | `-139.9 LSB`, `-7.04 mV` | `typical`, `res_typical` |
+| all corners at `3.3 V`, `27 C` | `-133.0` to `-153.4 LSB`, `-6.70` to `-7.72 mV` | `sf` to `fs` |
+| largest step, whole grid | `-239.5 LSB`, `-10.96 mV` | `ss`, `res_ss`, `3.0 V`, `125 C` |
+| smallest step, whole grid | `-88.1 LSB`, `-4.84 mV` | `sf`, `res_typical`, `3.6 V`, `-40 C` |
+
+The largest step and the largest `0x8000` error are at different points
+(`ss/res_ss` and `fs`), because the error at `0x8000` also contains the error
+already present at `0x7fff`.
+
+An exploratory run outside this flow paired every MOS corner with every
+resistor corner (135 points: 5 MOS x 3 resistor corners x 3 VDD x 3
+temperatures, DC operating points on the same extracted netlist). It gave a
+step from `-62` to `-360 LSB`; the extreme is `ss` MOS with `res_ff` resistors
+at `3.0 V` and `125 C`, a pairing that is not in the grid above. Those decks
+are not part of the reproducible scripts, so the table above is the reference.
+
 ## Dynamic Result
 
 Dynamic simulation compares each transition against the destination DC operating
